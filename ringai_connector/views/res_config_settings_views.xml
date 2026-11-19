@@ -18,6 +18,12 @@
                                 <button name="action_ringai_sync_now" type="object"
                                         string="Sync nu" class="btn-primary ms-2"/>
                             </div>
+                            <div class="mt-3 text-muted" style="font-size:0.9em;">
+                                Nog geen Ring AI account?
+                                <a href="https://ringai.nl/registreren?utm_source=odoo&amp;utm_medium=settings&amp;utm_campaign=odoo_connector"
+                                   target="_blank">Maak er gratis een aan op ringai.nl</a>
+                                en haal je connector-key op via het dashboard.
+                            </div>
                         </setting>
                     </block>
                 </app>
