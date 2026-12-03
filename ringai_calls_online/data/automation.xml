@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. RingAI stuurt na elk gesprek een POST naar de URL van deze regel. De record_getter maakt
+         het gesprek aan of werkt het bij (sleutel x_ringai_id), daarna koppelt de actie het contact
+         en zet zo nodig een terugbelactiviteit. Geen Python-bestanden: alles is data. -->
+    <record id="automation_ringai_inbound" model="base.automation">
+        <field name="name">RingAI: gesprek ontvangen</field>
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="trigger">on_webhook</field>
+        <field name="log_webhook_calls" eval="False"/>
+        <field name="record_getter">model.search([('x_ringai_id', '=', str(payload.get('call_id') or ((payload.get('caller_number') or '') + '|' + (payload.get('started_at') or ''))))], limit=1) or model.create({
+    'x_ringai_id': str(payload.get('call_id') or ((payload.get('caller_number') or '') + '|' + (payload.get('started_at') or ''))),
+    'x_name': (payload.get('caller_name') or payload.get('caller_number') or 'Onbekend') + ' - ' + (payload.get('started_at_local') or (payload.get('started_at') or '')[:16].replace('T', ' ')),
+    'x_caller_number': payload.get('caller_number') or '',
+    'x_caller_name': payload.get('caller_name') or '',
+    'x_direction': payload.get('direction') or 'inbound',
+    'x_started_at': payload.get('started_at_utc') or (payload.get('started_at') or '')[:19].replace('T', ' ') or False,
+    'x_duration_seconds': int(payload.get('duration_seconds') or 0),
+    'x_summary': payload.get('summary') or '',
+    'x_transcript': payload.get('transcript_text') or str(payload.get('transcript') or ''),
+    'x_needs_followup': bool(payload.get('needs_followup')),
+})</field>
+    </record>
+
+    <record id="action_ringai_inbound" model="ir.actions.server">
+        <field name="name">RingAI: contact koppelen en terugbelactiviteit</field>
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_ringai_inbound"/>
+        <field name="state">code</field>
+        <field name="code">for rec in records:
+    if not rec.x_partner_id and rec.x_caller_number:
+        tail = ''.join(c for c in rec.x_caller_number if c.isdigit())[-9:]
+        if len(tail) >= 6:
+            for partner in env['res.partner'].search([('phone', 'ilike', tail[-4:])], limit=200):
+                if ''.join(c for c in (partner.phone or '') if c.isdigit()).endswith(tail):
+                    rec.write({'x_partner_id': partner.id})
+                    partner.message_post(body='RingAI-gesprek: ' + (rec.x_summary or rec.x_name or ''))
+                    break
+    if rec.x_needs_followup and not rec.x_followed_up and not rec.activity_ids:
+        target = rec.x_partner_id.user_id or env.ref('base.user_admin')
+        rec.activity_schedule(
+            'mail.mail_activity_data_call',
+            summary='Terugbellen: ' + (rec.x_caller_name or rec.x_caller_number or ''),
+            note=rec.x_summary or '',
+            user_id=target.id,
+        )
+</field>
+    </record>
+
+    <!-- 2. Terugschrijven naar RingAI: afvinken of notitie in Odoo gaat naar het RingAI-portaal.
+         Staat uit tot de klant de URL met zijn eigen sleutel invult (te vinden in het RingAI-portaal). -->
+    <record id="automation_ringai_writeback" model="base.automation">
+        <field name="name">RingAI: opgevolgd en notitie terugsturen</field>
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="trigger">on_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_x_followed_up'), ref('field_x_user_note')])]"/>
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="action_ringai_writeback" model="ir.actions.server">
+        <field name="name">RingAI: stuur naar portaal</field>
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_ringai_writeback"/>
+        <field name="state">webhook</field>
+        <field name="webhook_url">https://ringai.nl/api/connector/odoo-hook/PLAK-HIER-UW-KOPPELSLEUTEL</field>
+        <field name="webhook_field_ids" eval="[(6, 0, [ref('field_x_ringai_id'), ref('field_x_followed_up'), ref('field_x_user_note')])]"/>
+    </record>
+</odoo>
