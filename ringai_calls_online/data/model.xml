@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="model_x_ringai_call" model="ir.model">
+        <field name="name">RingAI gesprek</field>
+        <field name="model">x_ringai_call</field>
+        <field name="is_mail_thread" eval="True"/>
+        <field name="is_mail_activity" eval="True"/>
+        <field name="order">id desc</field>
+    </record>
+    <record id="field_x_name" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_name</field>
+        <field name="field_description">Titel</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_ringai_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_ringai_id</field>
+        <field name="field_description">RingAI id</field>
+        <field name="ttype">char</field>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_partner_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_partner_id</field>
+        <field name="field_description">Contact</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.partner</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_caller_number" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_caller_number</field>
+        <field name="field_description">Nummer</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_caller_name" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_caller_name</field>
+        <field name="field_description">Beller</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_direction" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_direction</field>
+        <field name="field_description">Richting</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_started_at" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_started_at</field>
+        <field name="field_description">Gestart</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_duration_seconds" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_duration_seconds</field>
+        <field name="field_description">Duur (s)</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_summary" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_summary</field>
+        <field name="field_description">AI-samenvatting</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_transcript" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_transcript</field>
+        <field name="field_description">Transcript</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_needs_followup" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_needs_followup</field>
+        <field name="field_description">Opvolgen</field>
+        <field name="ttype">boolean</field>
+    </record>
+    <record id="field_x_followed_up" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_followed_up</field>
+        <field name="field_description">Opgevolgd</field>
+        <field name="ttype">boolean</field>
+    </record>
+    <record id="field_x_user_note" model="ir.model.fields">
+        <field name="model_id" ref="model_x_ringai_call"/>
+        <field name="name">x_user_note</field>
+        <field name="field_description">Notitie</field>
+        <field name="ttype">text</field>
+    </record>
+</odoo>

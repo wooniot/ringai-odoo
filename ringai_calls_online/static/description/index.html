@@ -1,0 +1,43 @@
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h1 class="oe_slogan" style="color:#14285a; margin-bottom:8px">RingAI Calls (Online)</h1>
+    <h3 class="oe_slogan" style="color:#5d6b86; font-weight:400">Your AI phone assistant in Odoo Online &#8212; calls, AI summaries and call-back activities</h3>
+  </div>
+
+  <div class="oe_row oe_spaced">
+    <h2 style="color:#14285a">What it does</h2>
+    <ul style="font-size:15px">
+      <li><b>Call log in Odoo</b> &#8212; every RingAI call arrives as a record: caller, AI summary, transcript, duration and direction.</li>
+      <li><b>Linked to the contact</b> &#8212; the caller is matched to the contact by phone number, and the summary is posted on that contact.</li>
+      <li><b>Automatic follow-up</b> &#8212; a call that needs follow-up becomes a call-back activity for the contact's salesperson.</li>
+      <li><b>Two-way</b> &#8212; mark a call as followed up or add a note in Odoo, and it is sent back to your RingAI portal.</li>
+    </ul>
+  </div>
+
+  <div class="oe_row oe_spaced">
+    <h2 style="color:#14285a">Made for Odoo Online</h2>
+    <p style="font-size:15px">This is a data module: it contains no Python code, so it installs on Odoo Online as well as on Odoo.sh and on-premise. It uses Odoo's own automation rules. On Odoo.sh or on-premise you can also use our <b>RingAI Voice Connector</b>.</p>
+  </div>
+
+  <div class="oe_row oe_spaced">
+    <h2 style="color:#14285a">Setup in two steps</h2>
+    <ol style="font-size:15px">
+      <li>In Odoo, open <i>RingAI &#8594; Koppeling</i>, open the rule <i>RingAI: gesprek ontvangen</i> and copy its webhook URL.</li>
+      <li>In your RingAI portal, paste that URL under <i>Webhook / CRM koppeling</i> and switch the webhook on. The next call appears in Odoo.</li>
+    </ol>
+    <p style="font-size:15px">Optional, to send follow-ups back: copy the return URL from your RingAI portal into the rule <i>RingAI: opgevolgd en notitie terugsturen</i> and activate that rule.</p>
+  </div>
+
+  <div class="oe_row oe_spaced">
+    <h2 style="color:#14285a">External service &amp; data</h2>
+    <p style="font-size:15px">This module requires an active <b>RingAI</b> account. After each call RingAI sends the call data (caller number and name, start time, duration, AI summary, transcript, follow-up flag) over HTTPS to the webhook URL of your own Odoo database. When the optional return rule is active, Odoo sends the call id, the follow-up flag and your note back to RingAI. No database access or Odoo API key is given to RingAI. You keep ownership of your data at all times.</p>
+  </div>
+
+  <div class="oe_row oe_spaced">
+    <h2 style="color:#14285a">Requirements</h2>
+    <ul style="font-size:15px">
+      <li>An active RingAI account.</li>
+      <li>Odoo 19 with the Automation Rules app (base_automation).</li>
+    </ul>
+  </div>
+</section>

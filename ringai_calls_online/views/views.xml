@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_x_ringai_call_list" model="ir.ui.view">
+        <field name="name">x_ringai_call.list</field>
+        <field name="model">x_ringai_call</field>
+        <field name="arch" type="xml">
+            <list string="RingAI gesprekken" create="false"
+                  decoration-danger="x_needs_followup and not x_followed_up"
+                  decoration-muted="x_followed_up">
+                <field name="x_started_at"/>
+                <field name="x_direction" optional="hide"/>
+                <field name="x_caller_name"/>
+                <field name="x_caller_number"/>
+                <field name="x_partner_id"/>
+                <field name="x_duration_seconds"/>
+                <field name="x_summary" optional="show"/>
+                <field name="x_needs_followup"/>
+                <field name="x_followed_up"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_x_ringai_call_form" model="ir.ui.view">
+        <field name="name">x_ringai_call.form</field>
+        <field name="model">x_ringai_call</field>
+        <field name="arch" type="xml">
+            <form string="RingAI gesprek" create="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="x_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="x_partner_id"/>
+                            <field name="x_caller_name" readonly="1"/>
+                            <field name="x_caller_number" readonly="1" widget="phone"/>
+                            <field name="x_direction" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="x_started_at" readonly="1"/>
+                            <field name="x_duration_seconds" readonly="1"/>
+                            <field name="x_needs_followup" readonly="1"/>
+                            <field name="x_followed_up"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="AI-samenvatting">
+                            <field name="x_summary" readonly="1"/>
+                            <separator string="Notitie"/>
+                            <field name="x_user_note"/>
+                        </page>
+                        <page string="Transcript">
+                            <field name="x_transcript" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_x_ringai_call_search" model="ir.ui.view">
+        <field name="name">x_ringai_call.search</field>
+        <field name="model">x_ringai_call</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="x_caller_name"/>
+                <field name="x_caller_number"/>
+                <field name="x_partner_id"/>
+                <field name="x_summary"/>
+                <filter name="open" string="Opvolgen"
+                        domain="[('x_needs_followup', '=', True), ('x_followed_up', '=', False)]"/>
+                <filter name="done" string="Opgevolgd" domain="[('x_followed_up', '=', True)]"/>
+                <separator/>
+                <filter name="by_partner" string="Contact" context="{'group_by': 'x_partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_x_ringai_calls" model="ir.actions.act_window">
+        <field name="name">RingAI gesprekken</field>
+        <field name="res_model">x_ringai_call</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nog geen gesprekken</p>
+            <p>Open RingAI &gt; Koppeling, kopieer de webhook-URL en plak die in uw RingAI-portaal
+               bij Webhook / CRM-koppeling. Na het volgende gesprek staat het hier.</p>
+        </field>
+    </record>
+
+    <record id="action_x_ringai_koppeling" model="ir.actions.act_window">
+        <field name="name">RingAI koppeling</field>
+        <field name="res_model">base.automation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model_id.model', '=', 'x_ringai_call')]</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <menuitem id="menu_ringai_online_root" name="RingAI" sequence="85"
+              web_icon="ringai_calls_online,static/description/icon.png"/>
+    <menuitem id="menu_ringai_online_calls" name="Gesprekken" parent="menu_ringai_online_root"
+              action="action_x_ringai_calls" sequence="10"/>
+    <menuitem id="menu_ringai_online_koppeling" name="Koppeling" parent="menu_ringai_online_root"
+              action="action_x_ringai_koppeling" sequence="90" groups="base.group_system"/>
+</odoo>
